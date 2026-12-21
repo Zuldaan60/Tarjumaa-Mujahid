@@ -1,31 +1,36 @@
 # Tarjumaa Mujahid
 
-A clean, independent Windows desktop translation project. This repository is separate from the legacy `OFFLINE-TARJUMAA` repository.
+Tarjumaa Mujahid is a separate Windows desktop translator project. It is not built from the legacy OFFLINE-TARJUMAA repository.
 
-## Target
-- Windows 10 and Windows 11, x64.
-- Offline operation after installation.
-- Somali ↔ English.
-- Somali ↔ Arabic.
-- Simple desktop interface with low resource overhead.
+## Intended features
+- Windows 10 and Windows 11, 64-bit.
+- Offline translation after installation. No cloud API, account, or internet connection is used for translation.
+- Somali ↔ English and Somali ↔ Arabic.
+- English ↔ Arabic.
+- Simple dark-green desktop interface.
+- CPU inference, with no dedicated GPU requirement.
+- Model loads when the first translation starts to reduce idle memory use.
 
-## Product goal
-The product goal is to translate supported languages into natural Somali offline, with Somali-English and Somali-Arabic as priority directions. “Any language” remains a goal until each language is verified against the selected model and test set.
+## Current implementation
+The app uses the AfriNLLB 481M CTranslate2 model with int8 CPU inference. Somali-Arabic is routed through English. This path requires native-speaker quality testing. The app and model are packaged together by the Windows build workflow.
 
-## Project status
-This is the clean project foundation. The desktop shell and automated checks are being established before a model is selected and bundled. Translation is not yet enabled in this initial foundation. Do not distribute this foundation as a finished translator.
+## Important license condition
+The selected AfriNLLB model declares CC BY-NC 4.0. The bundled app is therefore intended for free, non-commercial distribution only. Commercial use requires separate permission. See LICENSES/MODEL_NOTICE.md.
 
 ## Development
-Python 3.11 is the initial development target. The interface uses Python's built-in Tkinter to avoid a heavy UI framework.
+Python 3.11 is used for builds. The interface uses Tkinter.
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 python app.py
 ```
 
-## Offline and model policy
-The final installer must contain the complete approved model, tokenizer, runtime, and dependencies. The app must never silently call a cloud API. Model quality, license compatibility, RAM use, and clean-machine offline installation must be tested before release.
+The model must be downloaded separately for local development by running python scripts/download_model.py. This download is a setup step only. The finished installer bundles the model so translation works without internet.
 
-## Repository separation
-The previous `Zuldaan60/OFFLINE-TARJUMAA` project is legacy and is not the source of releases for this repository.
+## Hardware
+The model is approximately 481 million parameters. The installer will be large. RAM use and performance have not yet been measured on low-spec Windows laptops. No claim of compatibility with every laptop is made until those tests pass.
+
+## Project status
+The desktop UI, local inference adapter, model downloader, and Windows installer workflow are implemented. The first complete build still needs to pass CI and a clean Windows offline installation and translation test.
