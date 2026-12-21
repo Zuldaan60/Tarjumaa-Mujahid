@@ -35,6 +35,8 @@ jobs:
         run: |
           python -m compileall -q app.py tarjumaa scripts tests
           python -m unittest discover -s tests -v
+      - name: Run real offline translation smoke tests
+        run: python scripts/smoke_test_model.py
       - name: Build standalone application
         run: >
           pyinstaller --noconfirm --clean --onedir --windowed
