@@ -9,6 +9,9 @@ A clean, independent Windows desktop translation project. This repository is sep
 - Somali ↔ Arabic.
 - Simple desktop interface with low resource overhead.
 
+## Product goal
+The product goal is to translate supported languages into natural Somali offline, with Somali-English and Somali-Arabic as priority directions. “Any language” remains a goal until each language is verified against the selected model and test set.
+
 ## Project status
 This is the clean project foundation. The desktop shell and automated checks are being established before a model is selected and bundled. Translation is not yet enabled in this initial foundation. Do not distribute this foundation as a finished translator.
 
