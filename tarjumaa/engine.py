@@ -36,8 +36,10 @@ class TranslationEngine:
             sp = spm.SentencePieceProcessor()
             if not sp.load(str(sp_path)):
                 raise ModelNotInstalledError("Tokenizer-ka lama furi karin.")
+            supported = ctranslate2.get_supported_compute_types("cpu")
+            compute_type = "int8" if "int8" in supported else "float32"
             translator = ctranslate2.Translator(
-                str(self.model_dir), device="cpu", compute_type="int8",
+                str(self.model_dir), device="cpu", compute_type=compute_type,
                 inter_threads=1, intra_threads=self.threads
             )
             self._sp, self._translator = sp, translator
