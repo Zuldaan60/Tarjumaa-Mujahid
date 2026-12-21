@@ -1,0 +1,69 @@
+name: Build Tarjumaa Mujahid for Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-build.txt
+      - name: Download offline model and tokenizer
+        run: python scripts/download_model.py
+      - name: Verify model files
+        shell: pwsh
+        run: |
+          if (!(Test-Path "models/afrinllb/ct2/model.bin")) { throw "model.bin missing" }
+          if (!(Test-Path "models/afrinllb/ct2/sentencepiece.bpe.model")) { throw "SentencePiece model missing" }
+      - name: Compile and run tests
+        run: |
+          python -m compileall -q app.py tarjumaa scripts tests
+          python -m unittest discover -s tests -v
+      - name: Build standalone application
+        run: >
+          pyinstaller --noconfirm --clean --onedir --windowed
+          --name Tarjumaa-Mujahid
+          --collect-all ctranslate2
+          --collect-all sentencepiece
+          --hidden-import ctranslate2._ext
+          app.py
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Build Windows installer
+        shell: pwsh
+        env:
+          APP_VERSION: 0.1.${{ github.run_number }}
+        run: |
+          iscc /DAppVersion=$env:APP_VERSION Tarjumaa-Mujahid.iss
+          if (!(Test-Path "installer/Tarjumaa-Mujahid-Setup.exe")) { throw "Installer missing" }
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tarjumaa-Mujahid-Windows-x64
+          path: installer/Tarjumaa-Mujahid-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish public GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: 0.1.${{ github.run_number }}
+        run: |
+          $tag = "v$env:APP_VERSION"
+          gh release create $tag installer/Tarjumaa-Mujahid-Setup.exe --repo "${{ github.repository }}" --title "Tarjumaa Mujahid $tag" --notes "Windows x64 installer. Includes the offline AfriNLLB model. CC BY-NC 4.0 non-commercial model license applies."
